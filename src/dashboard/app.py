@@ -102,7 +102,7 @@ def main() -> None:
     )
     fig_mapa.update_geos(fitbounds="locations", visible=False)
     fig_mapa.update_layout(margin=dict(l=0, r=0, t=0, b=0))
-    st.plotly_chart(fig_mapa, use_container_width=True, theme="streamlit")
+    st.plotly_chart(fig_mapa, width="stretch", theme="streamlit")
 
     col_a, col_b = st.columns(2)
 
@@ -117,7 +117,7 @@ def main() -> None:
             color_discrete_sequence=[COR_UNICA],
             labels={"total_mpe_ativas": "MPEs ativas", "municipio": ""},
         )
-        st.plotly_chart(fig_top, use_container_width=True, theme="streamlit")
+        st.plotly_chart(fig_top, width="stretch", theme="streamlit")
 
     with col_b:
         st.subheader("MPEs por porte (estado)")
@@ -130,7 +130,7 @@ def main() -> None:
             labels={"value": "MPEs ativas", "index": "Porte"},
         )
         fig_porte.update_layout(showlegend=False)
-        st.plotly_chart(fig_porte, use_container_width=True, theme="streamlit")
+        st.plotly_chart(fig_porte, width="stretch", theme="streamlit")
 
     with st.expander("Ver dados por município"):
         tabela = agregado.drop(columns=["code_muni"]).set_index("municipio")
