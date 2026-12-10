@@ -4,6 +4,8 @@ Dashboard interativo que mapeia a distribuição de micro e pequenas empresas
 (MPEs) ativas pelos municípios do estado de São Paulo, a partir da base
 pública de CNPJ da Receita Federal.
 
+**Acesse o dashboard:** https://mpe-sp.streamlit.app/
+
 ## Fontes de dados
 
 - **Dados Abertos do CNPJ** (Receita Federal) — cadastro de empresas e
