@@ -61,7 +61,7 @@ dashboard-mpe-sp/
 
 - [ ] Filtros por setor (CNAE) e porte no próprio dashboard
 - [ ] Série histórica de abertura/fechamento de empresas por município
-- [ ] Deploy no Streamlit Community Cloud
+- [x] Deploy no Streamlit Community Cloud
 - [ ] Expandir para outras UFs
 
 ## Licença
