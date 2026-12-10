@@ -1,5 +1,6 @@
 # Dependências do dashboard (é o que o Streamlit Community Cloud instala).
+# Versões mínimas com instalação pronta (wheels) para Python 3.12 a 3.14.
 streamlit==1.39.0
-pandas==2.2.3
-pyarrow==17.0.0
+pandas>=2.3.3,<3
+pyarrow>=22
 plotly==5.24.1
