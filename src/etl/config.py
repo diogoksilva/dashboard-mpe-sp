@@ -24,6 +24,7 @@ ARQUIVOS_PARTICIONADOS = {
 ARQUIVOS_UNICOS = [
     "Cnaes",
     "Municipios",
+    "Simples",  # opção pelo Simples Nacional e pelo MEI, por cnpj_basico
 ]
 
 # Layout oficial dos arquivos (separador ';', sem cabeçalho, encoding latin1)
@@ -85,3 +86,74 @@ PORTE_LABELS = {
     "03": "Empresa de Pequeno Porte",
     "05": "Demais",
 }
+
+COLUNAS_SIMPLES = [
+    "cnpj_basico",
+    "opcao_simples",
+    "data_opcao_simples",
+    "data_exclusao_simples",
+    "opcao_mei",
+    "data_opcao_mei",
+    "data_exclusao_mei",
+]
+
+# Categorias de pequeno negócio usadas no dashboard (mesma divisão do Sebrae).
+# A RFB classifica o MEI com porte "01" (micro); ele é separado pela opção no
+# arquivo do Simples (opcao_mei == "S").
+MEI = "MEI"
+ME = "Microempresa"
+EPP = "Pequeno porte"
+CATEGORIAS = [MEI, ME, EPP]
+
+# --- Fontes do IBGE ------------------------------------------------------------
+CODIGO_UF_IBGE = 35
+# Municípios com a regionalização oficial (regiões imediatas e intermediárias).
+URL_MUNICIPIOS_IBGE = (
+    "https://servicodados.ibge.gov.br/api/v1/localidades/estados/"
+    f"{CODIGO_UF_IBGE}/municipios?view=nivelado"
+)
+# Estimativa de população residente (SIDRA, tabela 6579, variável 9324), ano mais recente.
+URL_POPULACAO_IBGE = (
+    "https://apisidra.ibge.gov.br/values/t/6579/n6/in%20n3%20"
+    f"{CODIGO_UF_IBGE}/v/9324/p/last"
+)
+
+# --- CNAE 2.0: divisão (2 primeiros dígitos) -> seção ---------------------------
+# Faixas oficiais de divisões de cada seção (IBGE/CONCLA).
+SECOES_CNAE = [
+    # (seção, primeira divisão, última divisão, nome curto)
+    ("A", 1, 3, "Agropecuária e pesca"),
+    ("B", 5, 9, "Indústrias extrativas"),
+    ("C", 10, 33, "Indústria de transformação"),
+    ("D", 35, 35, "Eletricidade e gás"),
+    ("E", 36, 39, "Água, esgoto e resíduos"),
+    ("F", 41, 43, "Construção"),
+    ("G", 45, 47, "Comércio e reparação de veículos"),
+    ("H", 49, 53, "Transporte e correio"),
+    ("I", 55, 56, "Alojamento e alimentação"),
+    ("J", 58, 63, "Informação e comunicação"),
+    ("K", 64, 66, "Finanças e seguros"),
+    ("L", 68, 68, "Atividades imobiliárias"),
+    ("M", 69, 75, "Atividades profissionais e técnicas"),
+    ("N", 77, 82, "Serviços administrativos"),
+    ("O", 84, 84, "Administração pública"),
+    ("P", 85, 85, "Educação"),
+    ("Q", 86, 88, "Saúde e serviços sociais"),
+    ("R", 90, 93, "Artes, cultura e esporte"),
+    ("S", 94, 96, "Outros serviços"),
+    ("T", 97, 97, "Serviços domésticos"),
+    ("U", 99, 99, "Organismos internacionais"),
+]
+
+# Agrupamento das seções nos cinco grandes setores (padrão IBGE/Sebrae).
+SETOR_POR_SECAO = {
+    "A": "Agropecuária",
+    "B": "Indústria",
+    "C": "Indústria",
+    "D": "Indústria",
+    "E": "Indústria",
+    "F": "Construção",
+    "G": "Comércio",
+}
+SETOR_PADRAO = "Serviços"  # seções H a U
+SETORES = ["Comércio", "Serviços", "Indústria", "Construção", "Agropecuária"]
