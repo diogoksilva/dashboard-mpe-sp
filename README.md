@@ -8,13 +8,57 @@ abertos de CNPJ da Receita Federal e da estimativa de população do IBGE.
 
 ## O que o dashboard mostra
 
+**Painel**
 - **Mapa por faixas** (quintis) de pequenos negócios **por mil habitantes** ou em
-  número total, com busca e destaque de município.
-- **Filtros** por região (regiões intermediárias do IBGE), grande setor e porte.
+  número total, com busca e destaque de município e o contorno dos DRS.
+- **Filtros** por região (Departamento Regional de Saúde, DRS), grande setor e porte.
 - **Ranking** dos 15 maiores municípios no indicador escolhido.
 - **Composição** por porte (MEI, ME, EPP), por grande setor e pelas principais
   seções da CNAE.
 - **Tabela** por município, com download em CSV.
+
+**Análise**
+- **Principais conclusões**, calculadas a partir dos dados.
+- **Regiões do estado:** densidade, composição setorial e resumo por região, com a
+  opção de ver os **17 DRS** da Secretaria da Saúde ou as **11 regiões intermediárias** do IBGE.
+- **Onde está cada setor:** mapa do perfil de especialização de cada município e
+  mapas da fatia de comércio, serviços, indústria, construção e agropecuária.
+
+## Principais conclusões
+
+1. **Os pequenos negócios se concentram ainda mais que a população.** A DRS da Grande
+   São Paulo reúne 51,5% dos pequenos negócios e 46,7% da população; só a capital tem
+   33,1% dos negócios e 25,8% dos moradores.
+2. **Cidade maior, mais negócios por habitante:** 184,8 por mil habitantes nos municípios
+   com mais de 500 mil habitantes, contra 100,4 nos de até 10 mil.
+3. **Densidade por região:** a Grande SP lidera (172,1 por mil hab.); fora dela, Campinas
+   (158,2) tem a maior e Registro (100,5) a menor. Média do estado: 156,2.
+4. **O MEI pesa mais no litoral:** 55,5% dos pequenos negócios do estado são MEIs; na
+   Baixada Santista, 69,0%, e em Registro, 65,7%.
+5. **Serviços são 60,8% dos pequenos negócios do estado, mas longe da capital o comércio
+   pesa mais:** 36,0% na DRS de Franca, contra 24,2% no estado. Franca também tem a maior
+   fatia de indústria (11,8%).
+6. **Cada parte do estado tem uma vocação:** a indústria se destaca no eixo Campinas–Piracicaba
+   e em polos como Ibitinga (bordados), Birigui e Jaú (calçados) e Santa Bárbara d'Oeste
+   (têxtil); serviços marcam a Grande SP e o litoral; comércio e agropecuária, o oeste e o norte do estado.
+
+Os números se referem a estabelecimentos de pequenos negócios, não a empregos nem a
+faturamento: uma cidade com poucas fábricas grandes pode ter pouca "indústria" aqui.
+
+## Escolhas de análise
+
+- **Por mil habitantes, não total.** O total quase só repete o mapa da população; a taxa
+  compara municípios e regiões de tamanhos diferentes.
+- **Perfil de especialização, não "maior setor".** Serviços é o maior setor em 628 dos
+  645 municípios, então colorir pelo maior setor daria um mapa quase todo azul. Para cada
+  município e setor calcula-se (fatia do setor − mediana dos municípios) ÷ desvio-padrão;
+  o perfil é o setor com o maior valor, se ele for de pelo menos 0,5, ou "equilibrado".
+  Dividir pelo desvio-padrão põe setores grandes e pequenos na mesma régua (sem isso, a
+  agropecuária, com fatias minúsculas, "venceria" em quase todo o interior).
+- **Ranking de setor só com municípios de 50 mil habitantes ou mais**, para que cidades
+  muito pequenas, com poucos negócios, não dominem a lista.
+- **DRS como divisão regional principal.** São 17 regiões, um meio-termo entre as 11
+  regiões intermediárias e as 53 imediatas do IBGE, e uma divisão conhecida em todo o estado.
 
 Alguns números (Receita Federal, outubro de 2026):
 
@@ -33,6 +77,9 @@ Alguns números (Receita Federal, outubro de 2026):
   https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj
 - **Estimativa de população** do IBGE (SIDRA, tabela 6579), ano mais recente.
 - **Municípios e regiões geográficas** do IBGE (API de localidades).
+- **Departamentos Regionais de Saúde (DRS)**: relação de municípios da Deliberação CIB
+  nº 36/2025 da Secretaria de Estado da Saúde de SP (PDF; o ETL extrai a tabela e valida
+  os 645 municípios e os 17 DRS).
 - **Malha municipal** do IBGE, via pacote [`geobr`](https://github.com/ipeaGIT/geobr).
 
 ## Tratamento dos dados
@@ -61,6 +108,7 @@ dashboard-mpe-sp/
 │   │   ├── config.py      # caminhos, layouts da RFB, fontes do IBGE e tabela CNAE
 │   │   ├── download.py    # baixa e extrai os arquivos abertos de CNPJ
 │   │   ├── transform.py   # filtra SP, classifica, agrega e valida
+│   │   ├── regioes_saude.py  # município -> DRS (PDF da SES-SP) e contorno dos DRS
 │   │   └── utils.py       # nomes de município, seção CNAE e categoria de porte
 │   └── dashboard/
 │       └── app.py         # aplicação Streamlit
@@ -90,6 +138,8 @@ dashboard-mpe-sp/
    python -m src.etl.transform --refazer
    ```
 
+   Para atualizar só os DRS, sem reprocessar a Receita: `python -m src.etl.regioes_saude`.
+
 4. Rode os testes e o dashboard:
 
    ```
@@ -102,6 +152,7 @@ dashboard-mpe-sp/
 - [x] Deploy no Streamlit Community Cloud
 - [x] Separar MEI, microempresa e empresa de pequeno porte
 - [x] Indicador por mil habitantes, filtros por região, setor e porte
+- [x] Aba de análise com DRS e mapa de especialização setorial
 - [ ] Série histórica de abertura e fechamento de empresas por município
 - [ ] Expandir para outras UFs
 

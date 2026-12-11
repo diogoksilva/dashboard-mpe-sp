@@ -118,6 +118,34 @@ URL_POPULACAO_IBGE = (
     f"{CODIGO_UF_IBGE}/v/9324/p/last"
 )
 
+# --- Departamentos Regionais de Saúde (DRS) da SES-SP -----------------------------
+# A Secretaria de Estado da Saúde divide SP em 17 DRS. Não há tabela aberta em CSV;
+# a relação município -> DRS (com código IBGE) vem dos anexos da Deliberação CIB nº 36,
+# de 28/04/2025 (DOE de 29/04/2025), que listam os 645 municípios.
+URL_DRS = (
+    "https://saude.sp.gov.br/resources/ses/perfil/gestor/assistencia-farmaceutica/"
+    "pactuacoes-relativas-a-assistencia-farmaceutica/e_dl-cib-36_280425.pdf"
+)
+DRS_NOMES = {
+    "I": "Grande São Paulo",
+    "II": "Araçatuba",
+    "III": "Araraquara",
+    "IV": "Baixada Santista",
+    "V": "Barretos",
+    "VI": "Bauru",
+    "VII": "Campinas",
+    "VIII": "Franca",
+    "IX": "Marília",
+    "X": "Piracicaba",
+    "XI": "Presidente Prudente",
+    "XII": "Registro",
+    "XIII": "Ribeirão Preto",
+    "XIV": "São João da Boa Vista",
+    "XV": "São José do Rio Preto",
+    "XVI": "Sorocaba",
+    "XVII": "Taubaté",
+}
+
 # --- CNAE 2.0: divisão (2 primeiros dígitos) -> seção ---------------------------
 # Faixas oficiais de divisões de cada seção (IBGE/CONCLA).
 SECOES_CNAE = [

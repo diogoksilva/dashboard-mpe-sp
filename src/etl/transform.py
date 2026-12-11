@@ -4,11 +4,12 @@ Uso:
     python -m src.etl.transform            # reaproveita a etapa pesada já processada
     python -m src.etl.transform --refazer  # relê os arquivos brutos da RFB
 
-Saídas em data/processed/ (as três últimas são as que o dashboard lê):
+Saídas em data/processed/ (as quatro últimas são as que o dashboard lê):
     estabelecimentos_sp.parquet   estabelecimentos ativos de SP com porte, MEI e CNAE
     pequenos_negocios.parquet     contagem por município x categoria x seção CNAE
-    municipios_sp.parquet         código IBGE, nome, regiões e população
+    municipios_sp.parquet         código IBGE, nome, regiões (IBGE e DRS) e população
     malha_sp.geojson              malha municipal simplificada
+    malha_drs.geojson             contorno dos 17 Departamentos Regionais de Saúde
 
 Unidade de contagem: estabelecimento ativo (cada CNPJ completo, matriz ou filial),
 localizado no município. Uma empresa com filiais em várias cidades conta em cada uma.
@@ -20,7 +21,7 @@ from typing import Callable
 import pandas as pd
 import requests
 
-from . import config
+from . import config, regioes_saude
 from .utils import categoria_pequeno_negocio, normaliza_nome, secao_cnae
 
 ARQUIVO_BASE = config.PROCESSED_DIR / "estabelecimentos_sp.parquet"
@@ -219,12 +220,14 @@ def executar(refazer: bool = False) -> None:
         base = pd.read_parquet(ARQUIVO_BASE)
 
     municipios = carregar_municipios_ibge()
+    municipios["drs"] = regioes_saude.municipios_drs(municipios, regioes_saude.baixar_relacao())
     agregado = agregar(base, depara_rfb_ibge(municipios))
     validar(agregado, municipios, base)
 
     agregado.to_parquet(ARQUIVO_AGREGADO, index=False)
     municipios.to_parquet(ARQUIVO_MUNICIPIOS, index=False)
     salvar_malha()
+    regioes_saude.salvar_malha_drs(municipios, ARQUIVO_MALHA)
 
     por_categoria = agregado.groupby("categoria")["estabelecimentos"].sum()
     print(f"{len(base):,} estabelecimentos ativos em SP".replace(",", "."))

@@ -11,6 +11,7 @@ data/processed/*
 !data/processed/pequenos_negocios.parquet
 !data/processed/municipios_sp.parquet
 !data/processed/malha_sp.geojson
+!data/processed/malha_drs.geojson
 
 .streamlit/secrets.toml
 .env

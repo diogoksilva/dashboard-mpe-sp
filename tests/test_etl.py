@@ -3,6 +3,7 @@ import unittest
 import pandas as pd
 
 from src.etl import config
+from src.etl.regioes_saude import ler_relacao, municipios_drs
 from src.etl.transform import agregar
 from src.etl.utils import categoria_pequeno_negocio, normaliza_nome, secao_cnae
 
@@ -65,3 +66,25 @@ class TestNomes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRegioesSaude(unittest.TestCase):
+    TEXTO = (
+        "ANEXO I\n350570 BARUERI DRS I - GRANDE SÃO PAULO 330.339\n"
+        "354980 SÃO JOSÉ DO RIO PRETO DRS XV - SÃO JOSÉ DO RIO \nPRETO \n501.597\n"
+        "ANEXO II \nDRS I - GRANDE SÃO PAULO 351300 COTIA ADESÃO AO PDC*\n"
+        "DRS VII - CAMPINAS 355240 SUMARÉ ADESÃO AO PDC*\n"
+        "ANEXO III\n351300 COTIA DRS I – GRANDE SÃO PAULO 280.000\n"
+        "355240 Sumaré DRS VII - CAMPINAS 290.000\n"
+    )
+
+    def test_le_codigo_e_drs_ignorando_anexo_ii(self):
+        # No Anexo II o DRS vem antes do código; lido junto, Cotia cairia no DRS VII.
+        relacao = ler_relacao(self.TEXTO).set_index("codigo6")["drs"].to_dict()
+        self.assertEqual(relacao, {"350570": "I", "354980": "XV", "351300": "I", "355240": "VII"})
+
+    def test_municipio_sem_drs_para_com_erro(self):
+        relacao = ler_relacao(self.TEXTO)
+        municipios = pd.DataFrame({"code_muni": ["3505708", "3500105"], "municipio": ["Barueri", "Adamantina"]})
+        with self.assertRaises(ValueError):
+            municipios_drs(municipios, relacao)
